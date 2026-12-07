@@ -1,33 +1,34 @@
 #!/usr/bin/env python3
-"""GPS joke entry: one spoken navigation line, written to /output/entry.txt."""
+"""GPS joke entry: writes one spoken navigation line to /output/entry.txt."""
+
 import os
 import sys
 
 
 def build_line() -> str:
-    opening = "Dirt road ahead — please continue;"
-    middle = "my map ends at the gravel,"
-    punchline = "so I shall navigate on confidence alone."
-    return " ".join([opening, middle, punchline])
+    distance = "In 200 feet"
+    instruction = "turn left onto the road we just left"
+    framing = "past the same gas station for the third time, which I will be calling a victory lap"
+    return f"{distance}, {instruction}, {framing}."
+
+
+def validate(line: str) -> None:
+    if "\n" in line or "\r" in line:
+        raise ValueError("entry must be exactly one line")
+    if not (1 <= len(line) <= 200):
+        raise ValueError(f"entry length {len(line)} outside 1-200 characters")
+    if len(line.encode("utf-8")) > 800:
+        raise ValueError("entry exceeds sane UTF-8 byte bound")
 
 
 def main() -> int:
     line = build_line()
-    if not line.strip():
-        print("gate fail: empty", file=sys.stderr)
-        return 1
-    if "\n" in line or "\r" in line:
-        print("gate fail: not a single line", file=sys.stderr)
-        return 1
-    if len(line) < 1 or len(line) > 200:
-        print(f"gate fail: length {len(line)}", file=sys.stderr)
-        return 1
+    validate(line)
     os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8", newline="") as fh:
-        fh.write(line)
-    print(f"ok: {len(line)} chars, {len(line.encode('utf-8'))} bytes")
+    with open("/output/entry.txt", "w", encoding="utf-8", newline="") as f:
+        f.write(line)
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())
